@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>アメリカか？ゲーム</title>
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #111;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      text-align: center;
+    }
+
+    #score {
+      position: absolute;
+      top: 20px;
+      font-size: 18px;
+    }
+
+    #word {
+      font-size: 36px;
+      font-weight: bold;
+    }
+
+    #gameover {
+      display: none;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="score">Score: 0</div>
+  <div id="word">タップで開始</div>
+
+  <div id="gameover">
+    <h2>GAME OVER</h2>
+    <p id="missWord"></p>
+    <p id="reason"></p>
+    <p id="finalScore"></p>
+    <button onclick="location.reload()">もう一回</button>
+  </div>
+
+<script>
+  /* ========= ワード定義 ========= */
+
+  // アメリカ文化として定着していればOK
+  const american = [
+    { word: "ジーパン", origin: "アメリカ" },
+    { word: "バイク", origin: "アメリカ" },
+    { word: "ヴァージニアK", origin: "アメリカ" },
+    { word: "ハンバーガー", origin: "ドイツ（アメリカ文化として定着）" },
+    { word: "フレンチフライ", origin: "ベルギー（アメリカ文化として定着）" },
+    { word: "ホットドッグ", origin: "ドイツ（アメリカ文化として定着）" },
+    { word: "コーラ", origin: "アメリカ" },
+    { word: "NBA", origin: "アメリカ" },
+    { word: "ハリウッド", origin: "アメリカ" },
+    { word: "ダイナー", origin: "アメリカ" },
+    { word: "チアリーダー", origin: "アメリカ" },
+    { word: "スケボー", origin: "アメリカ" }
+  ];
+
+  // 押したら即死
+  const notAmerican = [
+    { word: "毛沢東", origin: "中国" },
+    { word: "始皇帝", origin: "中国" },
+    { word: "織田信長", origin: "日本" },
+    { word: "紫式部", origin: "日本" },
+    { word: "ピラミッド", origin: "エジプト" },
+    { word: "モアイ像", origin: "チリ" },
+    { word: "万里の長城", origin: "中国" },
+    { word: "タージ・マハル", origin: "インド" },
+    { word: "カンフー", origin: "中国" },
+    { word: "サンバ", origin: "ブラジル" },
+    { word: "ヨーデル", origin: "スイス" }
+  ];
+
+  const words = [...american, ...notAmerican];
+
+  /* ========= 状態管理 ========= */
+
+  let score = 0;
+  let currentWord = null;
+  let playing = false;
+  let timer = null;
+  let intervalTime = 1000; // 初期1秒
+
+  /* ========= DOM ========= */
+
+  const wordEl = document.getElementById("word");
+  const scoreEl = document.getElementById("score");
+  const gameoverEl = document.getElementById("gameover");
+  const finalScoreEl = document.getElementById("finalScore");
+  const reasonEl = document.getElementById("reason");
+  const missWordEl = document.getElementById("missWord");
+
+  /* ========= ゲーム処理 ========= */
+
+  function nextWord() {
+    currentWord = words[Math.floor(Math.random() * words.length)];
+    wordEl.textContent = currentWord.word;
+  }
+
+  function startTimer() {
+    clearInterval(timer);
+    timer = setInterval(() => {
+      nextWord();
+    }, intervalTime);
+  }
+
+  function startGame() {
+    playing = true;
+    score = 0;
+    intervalTime = 1000;
+
+    scoreEl.textContent = "Score: 0";
+    wordEl.style.display = "block";
+    gameoverEl.style.display = "none";
+
+    nextWord();
+    startTimer();
+  }
+
+  function endGame() {
+    clearInterval(timer);
+    playing = false;
+
+    wordEl.style.display = "none";
+    gameoverEl.style.display = "block";
+
+    missWordEl.textContent = `「${currentWord.word}」`;
+    reasonEl.textContent = `それは ${currentWord.origin} のものです`;
+    finalScoreEl.textContent = `あなたのスコア：${score}`;
+  }
+
+  /* ========= タップ判定 ========= */
+
+  document.body.addEventListener("click", () => {
+    if (!playing) {
+      startGame();
+      return;
+    }
+
+    // 正解判定
+    if (american.some(a => a.word === currentWord.word)) {
+      score++;
+      scoreEl.textContent = "Score: " + score;
+
+      // 10問ごとにスピードアップ
+      if (score % 10 === 0) {
+        intervalTime = Math.max(400, intervalTime - 150);
+        wordEl.textContent = "SPEED UP";
+        startTimer();
+        setTimeout(nextWord, 300);
+      }
+
+    } else {
+      endGame();
+    }
+  });
+</script>
+
+</body>
+</html>
